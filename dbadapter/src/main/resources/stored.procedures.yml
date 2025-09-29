@@ -1,0 +1,20 @@
+procedures:
+  getMasterData:
+    packageName: adcb_rb_master_pkg
+    name: sp_rb_fetch_ft_master_data
+    transactional: true
+    suppressErrorCode: false
+    input:
+      I_RB_CUST_CATEGORY: String
+      I_TYPE_KEY: String
+    output:
+      cur_other_bank_master: Cursor
+      cur_currency_master: Cursor
+      cur_charge_type_master: Cursor
+      cur_ft_benef_status_master: Cursor
+      cur_admin_module_mstr_country: Cursor
+      cur_admin_module_master_trnsfr: Cursor
+      cur_rb_purpose_master: Cursor
+      cur_rb_ft_limit_master: Cursor
+      o_err_flg: String
+      o_err_msg: String

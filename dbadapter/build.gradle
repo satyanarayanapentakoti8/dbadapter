@@ -1,0 +1,92 @@
+plugins {
+    id("org.springframework.boot") version "3.5.5"
+    id("java-library")
+    id("maven-publish")
+}
+
+group = "org.adcb.adapter"
+version = "1.0.0"
+
+java.sourceCompatibility = JavaVersion.VERSION_21
+java.targetCompatibility = JavaVersion.VERSION_21
+
+repositories {
+    // mavenCentral()
+    maven { url = uri("https://repo.spring.io/release") }
+    maven {
+        name = "GitHubPackages"
+        url = uri("https://maven.pkg.github.com/AbuDhabiCommercialBank/mobapp-backend-librepo")
+        isAllowInsecureProtocol = true
+        credentials {
+            username = project.findProperty("gpr.user") as String ?: System.getenv("GH_USERNAME")
+            password = project.findProperty("gpr.key") as String ?: System.getenv("GH_TOKEN")
+        }
+    }
+
+    flatDir {
+        dirs("lib")
+        dirs("plugin-lib")
+        dirs("pom")
+    }
+
+    dependencies {
+        compileOnly("org.projectlombok:lombok:1.18.38")
+        annotationProcessor("org.projectlombok:lombok:1.18.38")
+
+        api("org.springframework.boot:spring-boot-starter:3.5.5")
+        api("org.springframework.boot:spring-boot-starter-jdbc:3.5.5")
+        api("org.springframework.boot:spring-boot-starter-data-jpa:3.5.5")
+
+        api("io.micrometer:micrometer-commons:1.15.3")
+        api("org.hibernate.orm:hibernate-core:7.0.8.Final")
+
+        runtimeOnly("org.postgresql:postgresql:42.7.7")
+
+        implementation("com.fasterxml.jackson.core:jackson-core:2.19.2")
+        implementation("com.fasterxml.jackson.core:jackson-databind:2.19.2")
+
+        implementation(fileTree(mapOf("dir" to "lib", "include" to listOf("*.jar"))))
+    }
+
+    tasks.jar {
+        enabled = true
+    }
+
+    tasks.withType<Test> {
+        useJUnitPlatform()
+    }
+    publishing {
+        publications {
+            create<MavenPublication>("local") {
+                from(components["java"])
+                groupId = "org.adcb.adapter"
+                artifactId = "db-adapter"
+                version = "1.0.0"
+
+                artifact(tasks.jar.get()) {
+                    classifier = null // removes 'plain' from the name
+                }
+            }
+        }
+
+        publishing {
+            publications {
+                create<MavenPublication>("local") {
+                    from(components["java"])
+                    groupId = "org.adcb.adapter"
+                    artifactId = "db-adapter"
+                    version = "1.0.0"
+
+                    artifact(tasks.jar.get()) {
+                        classifier = null // removes 'plain' from the name
+                    }
+                }
+            }
+
+            repositories {
+                maven {
+                    name = "LocalRepo"
+                    url = uri("${rootProject.buildDir}/repo")
+                }
+            }
+        }
